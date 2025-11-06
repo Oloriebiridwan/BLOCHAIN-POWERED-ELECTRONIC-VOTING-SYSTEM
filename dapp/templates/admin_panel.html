@@ -1,0 +1,139 @@
+{% extends "common.html" %} {% block content %}
+<div class="container">
+    <h2>Set manager
+        <a href="{{ url_for('auth.logout') }}">
+            <button class='btn btn-danger pull-right'>
+                Logout
+            </button>
+        </a>
+    </h2>
+    <form method="POST" action="{{ url_for('admin.update_time_post') }}">
+        <div class="form-group row">
+            <div class="col-xs-3">
+                <label for="start_time">Start time</label>
+                <input class="form-control" id="start_time" type="datetime-local" name="start_time">
+            </div>
+            <div class="col-xs-3">
+                <label for="end_time">End time</label>
+                <input class="form-control" id="end_time" type="datetime-local" name="end_time">
+            </div>
+            <div class="col-xs-4">
+                <label for="private_key">Private key</label>
+                <input class="form-control" id="private_key" type="password" name="private_key"
+                    placeholder="Admin private key">
+            </div>
+    
+            <input type="hidden" name="tz" id="tz">
+
+            <div class="col-xs-2">
+                <label for="update">&zwnj;</label>
+                <button type="submit" class="btn btn-default form-control" id="update">Update</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<hr>
+
+<div class="container">
+    <h2>
+        Candidates voting status
+        <a href="{{ url_for('admin.publish_results') }}">
+            <button class='btn btn-primary pull-right' onclick="return confirm('Are you sure?');">
+                {{ 'Rollback' if election_status else 'Publish result' }}
+            </button>
+        </a>
+    </h2>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Admin control</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {% for candidate in candidates %}
+            <tr>
+                <td>{{ candidate.name }}</td>                
+                <td>{{ candidate.position.position }}</td>
+                <td>
+                    <a href="{{ url_for('admin.block_candidate', candidate_id=candidate.id) }}">
+                        <button type="button"
+                            class="btn btn-sm {{ 'btn-danger' if candidate.candidate_status else 'btn-success' }}">
+                            {{ 'Block' if candidate.candidate_status else 'Unblock'}}
+                        </button>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+</div>
+
+<hr>
+
+<div class="container">
+    <h2>
+        Voters
+        <span class="label label-default pull-right">
+            {{ total_voter }}
+        </span>
+    </h2>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Username hash</th>
+                <th>Wallter address</th>
+                <th>Admin control</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for voter in voters %}
+            <tr class="{{ 'success' if voter.voter_status else 'active' }}">
+                <td>{{ voter.username_hash }}</td>
+                <td>{{ voter.wallet_address }}</td>
+                <td>
+                    <a href="{{ url_for('admin.block_voter', voter_id=voter.id) }}">
+                        <button type="button"
+                            class="btn btn-sm {{ 'btn-danger' if voter.voter_status else 'btn-success' }}">
+                            {{ 'Block' if voter.voter_status else 'Unblock' }}
+                        </button>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Transaction hash</th>
+                <th>Transaction type</th>
+                <th>Sender wallet</th>
+                <th>Gas used</th>
+                <th>Date time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in txns%}
+                <tr class="{% if txn.status %}success{% else %}active{% endif %}">
+                    <td class="hide_full_content" title="{{ txn.txn_hash }}">{{ txn.txn_hash[:20] }}...</td>
+                    <td>{{ txn.txn_type }}</td>
+                    <td class="hide_full_content" title="{{ txn.sender }}">{{ txn.sender[:20] }}...</td>
+                    <td>{{ txn.gas }}</td>
+                    <td>{{ ts_to_dt(txn.txn_ts) }} UTC</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+    document.getElementById('tz').value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+</script>
+{% endblock %}

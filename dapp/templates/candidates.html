@@ -1,0 +1,60 @@
+{% extends "common.html" %} {% block content %}
+
+<div class="container">
+    <h2>
+        Voter details
+        <a href="{{ url_for('main.positions') }}">
+            <button class="btn btn-danger pull-right">
+                Logout
+            </button>
+        </a>
+    </h2>
+    <table class="table table-hover">
+        <tbody>
+            <tr class="info">
+                <td>Username</td>
+                <td>{{ user.username_hash }}</td>
+            </tr>
+            <tr class="info">
+                <td>Wallet address</td>
+                <td>{{ user.wallet_address }}</td>
+            </tr>
+            <tr class="info">
+                <td>Position</td>
+                <td>{{ position.position }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>Select candidate</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Cast vote</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        {% for k, v in candidates.items() %}
+        <tr{% if not v.candidate_status %} class="text-muted"{% endif %}>
+            <td>{{ v.name }}</td>
+            <td>
+            {% if v.candidate_status %}
+            <a href="{{ url_for('main.cast_vote', candidate_id=v.id) }}">
+            <button type="button" class="btn btn-sm btn-success">Vote</button>
+            </a>
+            {% else %}
+            <button type="button" class="btn btn-sm btn-secondary" disabled>Disqualified</button>
+            {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+
+    </tbody>
+</table>
+
+{% endblock %}

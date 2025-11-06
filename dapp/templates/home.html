@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="app.css" />
+    <!-- <script src="app.js" defer></script> -->
+  </head>
+  <body>
+    <div class="min-h-screen flex flex-col">
+      <!-- NavBar -->
+      <nav class="bg-black text-white py-4 px-6 relative z-50">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+          <!-- Logo -->
+            <div class="flex items-center space-x-2">
+            <img src="{{ url_for('static', filename='images/logoWhite.png') }}" alt="VoteNow Logo" class="w-40 h-8 rounded" />
+            <span class="text-gray-400">|</span>
+            <span class="text-gray-300">COEN Exhibition 2025</span>
+          </div>
+
+          <!-- Desktop Navigation -->
+          <div class="hidden md:flex items-center space-x-8">
+            <a href="{{ url_for('main.home') }}"><button class="transition-colors text-yellow-400 font-medium">Home</button></a>
+            <a href="{{ url_for('main.result') }}"><button class="transition-colors text-gray-300 hover:text-white">Results</button></a>
+            <a href="{{ url_for('main.vote') }}"><button class="transition-colors text-gray-300 hover:text-white">Voting</button></a>
+            <a href="{{ url_for('auth.logout') }}" class="transition-colors text-gray-300 hover:text-white">Log Out</a>
+          </div>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobileMenuToggle" class="md:hidden">
+            <svg id="menuIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <svg id="closeIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div id="mobileNav" class="md:hidden mt-4 pb-4 border-t border-gray-700 hidden">
+          <div class="flex flex-col space-y-4 mt-4">
+            <a href="{{ url_for('main.home') }}"><button class="transition-colors text-yellow-400 font-medium">Home</button></a>
+            <a href="{{ url_for('main.result') }}"><button class="transition-colors text-gray-300 hover:text-white">Results</button></a>
+            <a href="{{ url_for('main.vote') }}"><button class="transition-colors text-gray-300 hover:text-white">Voting</button></a>
+            <a href="{{ url_for('auth.logout') }}" class="transition-colors text-gray-300 hover:text-white">Log Out</a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Hero Section -->
+      <section class="relative bg-gradient-to-r from-gray-900 via-gray-800 to-black text-white py-20 px-6 overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10">
+          <div class="absolute top-10 left-10 w-20 h-20 bg-blue-500 rounded-full blur-xl"></div>
+          <div class="absolute top-32 right-20 w-32 h-32 bg-yellow-500 rounded-full blur-xl"></div>
+          <div class="absolute bottom-20 left-1/3 w-24 h-24 bg-green-500 rounded-full blur-xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+          <div class="grid md:grid-cols-2 gap-12 items-center">
+            <!-- Left Content -->
+            <div>
+              <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                <span class="text-yellow-400">Voting</span><br />
+                <span class="text-yellow-400">Made Easy</span><br />
+                <span class="text-white">COEN Exhibition 2025</span>
+              </h1>
+            </div>
+
+            <!-- Right Content - Timer -->
+            <div class="text-center md:text-right">
+              <div class="bg-black bg-opacity-50 rounded-lg p-6 inline-block">
+                <h3 class="text-white text-lg mb-4">Time Remaining</h3>
+                <div class="flex items-center space-x-8">
+                  <div id="daysBox" class="bg-white text-black px-3 py-2 rounded font-bold text-xl">--</div>
+                  <div id="hoursBox" class="bg-white text-black px-3 py-2 rounded font-bold text-xl">--</div>
+                  <div id="minutesBox" class="bg-white text-black px-3 py-2 rounded font-bold text-xl">--</div>
+                </div>
+                <div class="flex justify-center md:justify-end space-x-8 mt-2 text-sm text-gray-300">
+                  <span>DAYS</span>
+                  <span>HOURS</span>
+                  <span>MINUTES</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Welcome Card -->
+      <section class="py-8 px-6 relative -mt-8 z-20">
+        <div class="max-w-4xl mx-auto">
+          <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+              <div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Hello there 👋</h2>
+                <p class="text-gray-600">It's time to make your voice heard</p>
+              </div>
+              <div class="mt-4 md:mt-0">
+                {% if start_time %}
+                  {% if current_time >= start_time and current_time <= end_time %}
+                    <a href="{{ url_for('main.vote') }}">
+                    <button id="voteNowBtn" class="bg-blue-600 text-white px-8 py-4 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                      <span>Cast Your Vote Now</span>
+                      <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">LIVE</span>
+                      <span>→</span>
+                    </button>
+                    </a>
+                    <p class="text-xs text-gray-500 mt-1">Voting is open now</p>
+                  {% else %}
+                    <button id="voteNowBtn" class="bg-gray-400 text-gray-200 px-8 py-4 rounded-lg font-medium cursor-not-allowed flex items-center space-x-2" disabled>
+                      <span>Cast Your Vote Now</span>
+                      <span class="bg-gray-500 text-white text-xs px-2 py-1 rounded">NOT LIVE</span>
+                      <span>→</span>
+                    </button>
+                    <p class="text-xs text-gray-500 mt-1">Voting is not yet open</p>
+                  {% endif %}
+                {% else %}
+                  <button id="voteNowBtn" class="bg-gray-400 text-gray-200 px-8 py-4 rounded-lg font-medium cursor-not-allowed flex items-center space-x-2" disabled>
+                    <span>Cast Your Vote Now</span>
+                    <span class="bg-gray-500 text-white text-xs px-2 py-1 rounded">NOT LIVE</span>
+                    <span>→</span>
+                  </button>
+                  <p class="text-xs text-gray-500 mt-1">Voting is not yet open</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About the Project -->
+      <section class="py-16 px-6 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">About the Project</h2>
+          <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div class="order-2 md:order-1">
+              <img src="{{ url_for('static', filename='images/blockchain.png') }}" alt="VoteNow Platform" class="rounded-lg shadow-lg w-full" />
+            </div>
+            <div class="order-1 md:order-2">
+              <h3 class="text-2xl font-bold text-gray-900 mb-4">Empowering Democracy Through Secure Digital Voting</h3>
+              <p class="text-gray-600 mb-6 leading-relaxed">
+                This project introduces a minimalist, blockchain-powered E-voting platform that lets eligible individuals vote securely from anywhere. Each vote is tamper-proof, verifiable, and transparently recorded on a distributed ledger.
+              </p>
+              <p class="text-gray-600 leading-relaxed">
+                Our mission is to modernize elections by reducing fraud, cutting costs, and increasing participation through a decentralized, user-friendly system built for trust, accessibility, and mobile use.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Meet the Team -->
+      <section class="py-16 px-6 bg-white">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">Meet the Team</h2>
+          <div id="teamGrid" class="grid md:grid-cols-3 gap-8">
+        <!-- Team Member 1 -->
+        <div class="bg-gray-50 rounded-lg shadow-lg p-6 flex flex-col items-center">
+          <img src="{{ url_for('static', filename='images/t1.png') }}" alt="Team Member 1" class="w-48 h-48 rounded-full mb-4 object-cover" />
+          <h4 class="text-xl font-bold text-gray-900 mb-1">Dr. Risikat F. Adebiyi</h4>
+          <p class="text-gray-600 text-sm">Project Supervisor</p>
+        </div>
+        <!-- Team Member 2 -->
+        <div class="bg-gray-50 rounded-lg shadow-lg p-6 flex flex-col items-center">
+          <img src="{{ url_for('static', filename='images/t2.png') }}" alt="Team Member 2" class="w-48 h-48 rounded-full mb-4 object-cover" />
+          <h4 class="text-xl font-bold text-gray-900 mb-1">Abubakar Mustapha Aminu</h4>
+          <p class="text-gray-600 text-sm">Backend Engineer</p>
+        </div>
+        <!-- Team Member 3 -->
+        <div class="bg-gray-50 rounded-lg shadow-lg p-6 flex flex-col items-center">
+          <img src="{{ url_for('static', filename='images/t3.png') }}" alt="Team Member 3" class="w-48 h-48 rounded-full mb-4 object-cover" />
+          <h4 class="text-xl font-bold text-gray-900 mb-1">Raji Abdulfatai Ridwan</h4>
+          <p class="text-gray-600 text-sm">UI/UX Designer</p>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Election Ongoing
+      <section class="py-16 px-6 bg-black text-white">
+        <div class="max-w-6xl mx-auto text-center">
+          <h2 class="text-3xl md:text-4xl font-bold mb-12">Election Ongoing</h2>
+          <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h3 class="text-xl mb-6">Time Remaining</h3>
+              <div class="flex justify-center space-x-8 mb-8">
+                <div class="bg-yellow-500 text-black px-4 py-3 rounded font-bold text-2xl">--</div>
+                <div class="bg-green-500 text-black px-4 py-3 rounded font-bold text-2xl">--</div>
+                <span class="text-2xl">:</span>
+                <div class="bg-red-500 text-white px-4 py-3 rounded font-bold text-2xl">--</div>
+              </div>
+              <div class="flex justify-center space-x-8 text-sm text-gray-300">
+                <span>DAYS</span>
+                <span>HOURS</span>
+                <span>MINUTES</span>
+              </div>
+            </div>
+            <div class="flex justify-center">
+              <div class="relative">
+                <div class="w-24 h-32 bg-gradient-to-b from-amber-600 to-amber-800 rounded-lg relative overflow-hidden">
+                  <div class="absolute top-2 left-2 right-2 h-12 bg-amber-200 rounded-t-lg"></div>
+                  <div class="absolute bottom-2 left-2 right-2 h-12 bg-amber-200 rounded-b-lg"></div>
+                  <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-2 h-8 bg-amber-900"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section> -->
+
+      <!-- Footer -->
+      <footer class="bg-black text-white py-8 px-6">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-wrap justify-center md:justify-start space-x-6 md:space-x-8 mb-6">
+            <a href="#" class="text-gray-300 hover:text-white transition-colors text-sm md:text-base">Terms</a>
+            <a href="#" class="text-gray-300 hover:text-white transition-colors text-sm md:text-base">Privacy Policy</a>
+            <a href="#" class="text-gray-300 hover:text-white transition-colors text-sm md:text-base">Help center</a>
+            <a href="#" class="text-gray-300 hover:text-white transition-colors text-sm md:text-base">Socials</a>
+          </div>
+          <div class="flex flex-col md:flex-row justify-between items-center border-t border-gray-700 pt-6">
+            <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                <img src="{{ url_for('static', filename='images/logoWhite.png') }}" alt="VoteNow Logo" class="w-40 h-8 rounded" />
+            </div>
+            <div class="text-center md:text-right">
+              <p class="text-gray-400 text-sm">2025 Vote-Now. All rights reserves.</p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      (function() {
+        const endTimeStr = "{{ end_time or '' }}";
+        console.log('End time (UTC):', endTimeStr);
+        if (!endTimeStr) return;
+
+        // Parse the UTC ISO string directly
+        const endMs = Date.parse(endTimeStr);
+        const daysBox = document.getElementById('daysBox');
+        const hoursBox = document.getElementById('hoursBox');
+        const minutesBox = document.getElementById('minutesBox');
+
+        function pad2(n) { return String(n).padStart(2, '0'); }
+
+        function updateCountdown() {
+          const now = Date.now();
+          let diff = endMs - now;
+          if (diff < 0) diff = 0;
+
+          const dayMs = 24 * 60 * 60 * 1000;
+          const hourMs = 60 * 60 * 1000;
+          const minuteMs = 60 * 1000;
+
+          const days = Math.floor(diff / dayMs);
+          const hours = Math.floor((diff % dayMs) / hourMs);
+          const minutes = Math.floor((diff % hourMs) / minuteMs);
+
+          if (daysBox) daysBox.textContent = pad2(days);
+          if (hoursBox) hoursBox.textContent = pad2(hours);
+          if (minutesBox) minutesBox.textContent = pad2(minutes);
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+      })();
+
+      // Mobile Menu Toggle Logic
+      document.addEventListener('DOMContentLoaded', () => {
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        const menuIcon = document.getElementById('menuIcon');
+        const closeIcon = document.getElementById('closeIcon');
+
+        mobileMenuToggle.addEventListener('click', () => {
+          // Toggle mobile navigation
+          mobileNav.classList.toggle('hidden');
+          
+          // Toggle icons
+          menuIcon.classList.toggle('hidden');
+          closeIcon.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!mobileMenuToggle.contains(e.target) && !mobileNav.contains(e.target)) {
+            mobileNav.classList.add('hidden');
+            menuIcon.classList.remove('hidden');
+            closeIcon.classList.add('hidden');
+          }
+        });
+      });
+    </script>
+  </body>
+  </html>
+
+
+
